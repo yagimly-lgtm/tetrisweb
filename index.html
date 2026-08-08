@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Тетрис</title>
+<style>
+  body{margin:0;background:#111;color:white;text-align:center;font:20px sans-serif}canvas{border:3px solid #fff;margin-top:20px}
+</style>
+<h2>Тетрис — <span id="score">0</span></h2>
+<canvas id="c" width="200" height="400"></canvas>
+<p>← → двигать · ↑ вращать · ↓ ускорить</p>
+<script>
+const c=document.querySelector('canvas'),x=c.getContext('2d'),S=20,W=10,H=20,
+shapes=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]]],
+colors=['cyan','yellow','violet','blue','orange','lime','red'],b=Array.from({length:H},()=>Array(W).fill(0));let p,score=0;
+function newPiece(){let n=Math.random()*7|0;p={s:shapes[n],x:3,y:0,c:colors[n]};if(hit())b.forEach(r=>r.fill(0)),score=0}
+function hit(){return p.s.some((r,y)=>r.some((v,z)=>v&&(p.y+y>=H||p.x+z<0||p.x+z>=W||b[p.y+y]?.[p.x+z]))) }
+function drop(){p.y++;if(hit()){p.y--;p.s.forEach((r,y)=>r.forEach((v,z)=>v&&(b[p.y+y][p.x+z]=p.c)));for(let y=H-1;y>=0;y--)if(b[y].every(Boolean)){b.splice(y,1);b.unshift(Array(W).fill(0));score+=100;y++}document.querySelector('#score').textContent=score;newPiece()}draw()}
+function draw(){x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);[...b.map((r,y)=>r.map((v,z)=>v&&box(z,y,v))),p.s.map((r,y)=>r.map((v,z)=>v&&box(p.x+z,p.y+y,p.c)))]}
+function box(a,d,color){x.fillStyle=color;x.fillRect(a*S,d*S,S-1,S-1)}
+onkeydown=e=>{let old=p.x;if(e.key==='ArrowLeft')p.x--;if(e.key==='ArrowRight')p.x++;if(hit())p.x=old;if(e.key==='ArrowDown')drop();if(e.key==='ArrowUp'){let s=p.s;p.s=s[0].map((_,i)=>s.map(r=>r[i]).reverse());if(hit())p.s=s}draw()};newPiece();draw();setInterval(drop,500);
+</script>
